@@ -1,0 +1,3 @@
+# Locomotion
+
+Standard directional movement that orients character rotation to movement. Jogging is the default state while walking and running can be toggled by inputs respectively. The toggle for running is also the dash/dodge input. [CPP_ZZZCharacter.cpp](https://github.com/Leficious/ZenlessCombatSystem/blob/main/Source/ZZZ_Combat/Private/Core/CPP_ZZZCharacter.cpp) is the parent class that contains all information regarding montages, inputs, and animation variables (ground speed, combo count, cooldown, etc.). These are not meant to be specific and are meant to be overridden in character-specific inherited classes. 
