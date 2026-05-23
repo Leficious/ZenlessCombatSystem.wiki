@@ -1,0 +1,3 @@
+# High Level Overview
+
+Zenless Zone Zero features 2 types of distinct "layers" of targeting systems. There is a "hard-lock" mode where a target is selected based on user input and the camera's control is forfeited by the player to always center on the target. There is also a "soft-lock" mode where a target is automatically selected when no "hard-lock" target is available upon users triggering actions that require a target (attacks, skills, ultimate, etc.). 
