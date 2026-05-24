@@ -4,26 +4,33 @@ Zenless Zone Zero features 2 types of distinct "layers" of targeting systems. Th
 
 # Initial Scan
 
-Upon initially triggering auto-lock behavior via input a _SphereTraceMulti_ is casted to determine all enemy targets with [TargetableInterface.cpp](https://github.com/Leficious/ZenlessCombatSystem/blob/main/Source/ZZZ_Combat/Private/Interfaces/TargetableInterface.cpp) and then put into a TArray. The targets are then sorted based on the following formula: WeightDistance * NormalizedDist) + (WeightAngle * AnglePenaltyB).
+Upon initially triggering auto-lock behavior via input a _SphereTraceMulti_ is casted to determine all enemy targets with [TargetableInterface.cpp](https://github.com/Leficious/ZenlessCombatSystem/blob/main/Source/ZZZ_Combat/Private/Interfaces/TargetableInterface.cpp) and then put into a TArray. The targets are then sorted based on the following formula: WeightDistance * NormalizedDist) + (WeightAngle * AnglePenalty).
 ```cpp
-// calculates and sorts targets based on distance and angular directional difference
-InTargets.Sort([&](const TObjectPtr<AActor>& A, const TObjectPtr<AActor>& B)->bool
+FVector PlayerLoc = GetActorLocation();
+FVector CamDir = Camera->GetForwardVector();
+float WeightDist = 1.f;
+float WeightAngle = 3.f;
+	
+auto GetScore = [&](const AActor* Target) -> float
 {
-	auto GetScore = [&](const TObjectPtr<AActor>& Target)->float
-	{
-		// gets + normalizes distance using limits of traceradius
-		float Dist = FVector::Dist(PlayerLoc, Target->GetActorLocation());
-		float NormDist = FMath::Clamp(Dist/LockOnTraceRadius, 0.f, 1.f);
+	if (!Target) return TNumericLimits<float>::Max();
 			
-		// if dot = 1 (exactly parallel) then no penalty is applied, otherwise apply 
-		FVector Dir = (Target->GetActorLocation() - PlayerLoc).GetSafeNormal2D();
-		float AnglePenalty = 1.f - FVector::DotProduct(CamDir, Dir);
+	// gets + normalizes distance using limits of traceradius
+	float Dist = FVector::Dist(PlayerLoc, Target->GetActorLocation());
+	float NormDist = FMath::Clamp(Dist/LockOnTraceRadius, 0.f, 1.f);
 			
-		// lesser scores are higher priority
-		return (WeightDist * NormDist) + (WeightAngle * AnglePenalty);
-	};
-		
-	return GetScore(A) < GetScore(B);
+	// if dot = 1 (exactly parallel) then no penalty is applied, otherwise apply 
+	FVector Dir = (Target->GetActorLocation() - PlayerLoc).GetSafeNormal2D();
+	float AnglePenalty = 1.f - FVector::DotProduct(CamDir, Dir);
+			
+	// lesser scores are higher priority
+	return (WeightDist * NormDist) + (WeightAngle * AnglePenalty);
+};
+	
+// calculates and sorts targets based on distance and angular directional difference
+InTargets.Sort([&](const AActor& A, const AActor& B) -> bool
+{
+	return GetScore(&A) < GetScore(&B);
 });
 ```
 The distance and angular penalties are both normalized to 1 for simplicity. The dot product value for angular difference can be used directly for scaling the penalty. The _weight_ variables can be adjusted to prioritize distance or angular accuracy in targeting depending on the desired game-feel. These variables are also inheritable so different archetypes may tune them differently; a ranged character may prioritize angular accuracy whereas a hack-n-slash brawler may prefer proximity.
