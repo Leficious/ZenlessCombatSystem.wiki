@@ -4,7 +4,7 @@ Zenless Zone Zero features 2 types of distinct "layers" of targeting systems. Th
 
 # Initial Scan
 
-Upon initially triggering auto-lock behavior via input a _SphereTraceMulti_ is casted to determine all enemy targets with [TargetableInterface.cpp](https://github.com/Leficious/ZenlessCombatSystem/blob/main/Source/ZZZ_Combat/Private/Interfaces/TargetableInterface.cpp) and then put into a TArray. The targets are then sorted based on the following formula: WeightDistance * NormalizedDist) + (WeightAngle * AnglePenalty).
+Upon initially triggering auto-lock behavior via input a _SphereTraceMulti_ is casted to determine all enemy targets with [TargetableInterface.cpp](https://github.com/Leficious/ZenlessCombatSystem/blob/main/Source/ZZZ_Combat/Private/Interfaces/TargetableInterface.cpp) and then put into a TArray. The targets are then sorted based on the following formula: (WeightDistance * NormalizedDist) + (WeightAngle * AnglePenalty).
 ```cpp
 FVector PlayerLoc = GetActorLocation();
 FVector CamDir = Camera->GetForwardVector();
